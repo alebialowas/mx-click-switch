@@ -1,0 +1,5 @@
+Fonte: https://github.com/marcocosta97/mxswitch
+Obtido em: 2026-10-28
+SHA-256 do original: 5ff7c2a560dacb40d80dc4505e935f070e0056590ca01f8626bcbc072a3819ba
+Modificação local: filtrar por nome antes de abrir dispositivos, para consultar somente o teclado Bluetooth escolhido.
+Licença MIT: LICENSE.

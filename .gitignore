@@ -1,0 +1,6 @@
+config.json
+*.app/
+.build/
+*.log
+*.zip
+.DS_Store

@@ -1,0 +1,24 @@
+Validação em 28/10/2026, macOS 27.0.1, Apple Silicon
+
+PASSOU: compilação para arm64 e x86_64 com alvo macOS 13.
+PASSOU: teste executado em arm64 de assinatura HMAC, segredo incorreto,
+        mensagem expirada/futura, canal inválido e JSON inválido.
+PASSOU: envio e recepção de mensagem autenticada por UDP em 127.0.0.1.
+PASSOU: configuração de canais/endereços e alternância simulação/real,
+        em uma cópia de teste sem iniciar o agente.
+PASSOU: sintaxe bash dos scripts e criação do array de argumentos do plist.
+PASSOU: verificação da assinatura ad-hoc do bundle e do executável auxiliar.
+
+PENDENTE: execução real em Intel; o linker do SDK local emitiu aviso de
+          biblioteca de compatibilidade Swift disponível só para arm64.
+PENDENTE: autorização de Monitoramento de Entrada pelo usuário.
+          CGPreflightListenEventAccess retornou false nesta sessão.
+PENDENTE: consulta HID++ ao teclado após autorizar a permissão.
+PENDENTE: troca Bluetooth real e reconhecimento dos cliques físicos.
+PENDENTE: comunicação Tailscale/LAN e teste de ponta a ponta nos três Macs.
+PENDENTE: instalação e execução do LaunchAgent na sessão do usuário.
+
+O sistema reconheceu o teclado Bluetooth como MX MCHNCL, VID 046d,
+PID b366. Isso identifica o dispositivo; não confirma suporte ao comando.
+Nenhum comando de troca real foi enviado nesta sessão.
+Nenhum serviço de inicialização foi instalado.

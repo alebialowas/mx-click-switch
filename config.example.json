@@ -1,0 +1,21 @@
+{
+  "channel": 1,
+  "peers": [
+    {
+      "channel": 1,
+      "address": "PREENCHER-MAC-1"
+    },
+    {
+      "channel": 2,
+      "address": "PREENCHER-MAC-2"
+    },
+    {
+      "channel": 3,
+      "address": "PREENCHER-MAC-3"
+    }
+  ],
+  "secret": "GERAR_SEGREDO_LOCAL",
+  "port": 45873,
+  "keyboardName": "MX MCHNCL",
+  "simulate": true
+}

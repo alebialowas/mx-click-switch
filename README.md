@@ -1,0 +1,25 @@
+# MX Click Switch
+
+Transfere um teclado Logitech MX Mechanical para o Mac cujo mouse recebeu um clique. Um agente roda em cada um dos três Macs e envia pedidos de troca autenticados pela rede doméstica ou Tailscale.
+
+**Protótipo:** os testes de autenticação e UDP local passaram. A troca Bluetooth e o detector de cliques ainda precisam ser validados no hardware, após autorizar Monitoramento de Entrada. Veja [VALIDACAO.txt](VALIDACAO.txt).
+
+## Começar pelo código-fonte
+
+Requer macOS 13+ e as ferramentas de linha de comando da Apple (`xcode-select --install`, se necessário).
+
+1. Clone ou baixe este repositório.
+2. Execute `./build.command` para gerar o aplicativo localmente.
+3. Execute `./Preparar-config.command` **uma única vez** para gerar seu segredo compartilhado.
+4. Copie a pasta com o aplicativo e o mesmo `config.json` para os três Macs. O arquivo real é ignorado pelo Git; mantenha-o privado.
+5. Siga o [guia de diagnóstico, configuração e instalação](LEIA-ME.md). Cada cópia usa o canal local correspondente ao Mac.
+
+O repositório contém somente o código-fonte, scripts, documentação e uma configuração de exemplo. O aplicativo compilado e os segredos locais não são versionados. Não gere segredos diferentes nos três Macs.
+
+## Arquivos principais
+
+- `MXClickSwitch.swift`: detector de cliques, comunicação UDP e acionamento da troca.
+- `third_party/mxswitch.c`: ferramenta HID++, com licença e procedência na mesma pasta.
+- `build.command`: compilação para Intel e Apple Silicon e assinatura local.
+- `Diagnostico.command`, `Simular.command` e `Testar-troca.command`: validação em etapas.
+- `Instalar.command` e `Desinstalar.command`: início automático na sessão do usuário e remoção.
