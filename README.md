@@ -2,7 +2,7 @@
 
 Transfere um teclado Logitech MX Mechanical para o Mac cujo mouse recebeu um clique. Um agente roda em cada um dos três Macs e envia pedidos de troca autenticados pela rede doméstica ou Tailscale.
 
-**Protótipo:** os testes de autenticação e UDP local passaram. A troca Bluetooth e o detector de cliques ainda precisam ser validados no hardware, após autorizar Monitoramento de Entrada. Veja [VALIDACAO.txt](VALIDACAO.txt).
+**Funcionamento confirmado em 29/10/2026:** o usuário validou a troca Bluetooth e a troca automática pelo clique no mouse em seu ambiente de três Macs, após liberar Monitoramento de Entrada. Os testes locais de autenticação e UDP também passaram. A validação se aplica ao ambiente testado; a execução em Intel e o início automático por LaunchAgent ainda não foram confirmados. Veja [VALIDACAO.txt](VALIDACAO.txt).
 
 ## Começar pelo código-fonte
 

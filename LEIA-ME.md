@@ -2,7 +2,7 @@
 
 Protótipo para três Macs com um mouse em cada máquina e um MX Mechanical pareado por Bluetooth nos canais 1, 2 e 3. Um clique físico solicita que o Mac atualmente conectado ao teclado o envie ao canal do Mac que recebeu o clique.
 
-**Estado:** compilado para Intel e Apple Silicon, macOS 13 ou posterior. O teclado deste Mac foi identificado como `MX MCHNCL`. A consulta ao comando de troca não funcionou nesta sessão: o macOS não permitiu abrir a interface do teclado, possivelmente por falta de Monitoramento de Entrada. A compatibilidade e a troca real ainda precisam ser confirmadas no hardware. Não foi instalado serviço em segundo plano.
+**Estado em 29/10/2026:** funcionamento confirmado pelo usuário no ambiente de três Macs. Após autorizar Monitoramento de Entrada, o diagnóstico identificou o teclado `MX MCHNCL`, com três canais e suporte a `ChangeHost` (índice `0x09`). O usuário confirmou a troca manual do canal 1 para o 2 e, depois, a troca automática pelo clique. A execução em Intel e o início automático por LaunchAgent ainda não foram confirmados. O código foi compilado para Intel e Apple Silicon, com alvo macOS 13 ou posterior.
 
 ## Primeiro, confirme a troca no teclado
 
@@ -37,9 +37,15 @@ Execute **Simular.command** nos três Macs e mantenha as janelas abertas. Clique
 
 O canal exibido deve ser o do Mac em que você clicou. Repita para os três destinos, mudando manualmente o teclado quando necessário. Os cliques continuam funcionando normalmente. Ctrl+C encerra cada simulação.
 
+## Ative a troca automática agora
+
+Após configurar os três Macs e liberar as permissões, execute **Ativar-agora.command** em cada um. Ele ativa a troca real: clique no mouse de outro Mac, aguarde a reconexão Bluetooth e digite no destino. Deixe o Tailscale conectado quando utilizar seus endereços.
+
+Mantenha as três janelas do Terminal abertas. **Ctrl+C** encerra o agente daquele Mac. Esse foi o modo usado no teste de funcionamento confirmado pelo usuário. Não execute junto com uma simulação ou com a versão instalada pelo LaunchAgent.
+
 ## Ative ao iniciar a sessão
 
-Encerre as simulações antes de instalar, para liberar a porta. Execute **Instalar.command** em cada Mac. Digite `REAL` quando solicitado somente depois de confirmar a troca manual e a simulação. Enter instala em modo de simulação.
+Encerre as simulações e as janelas de **Ativar-agora.command** com Ctrl+C antes de instalar, para liberar a porta. Execute **Instalar.command** em cada Mac. Digite `REAL` quando solicitado somente depois de confirmar a troca manual e a simulação. Enter instala em modo de simulação.
 
 O instalador copia o app para `~/Library/Application Support/MXClickSwitch/` e registra um LaunchAgent da sua sessão. Como o caminho muda, o macOS pode pedir novamente Monitoramento de Entrada para o app e o `mxswitch` instalados. Autorize os dois nesse caminho e execute o instalador novamente. Também permita acesso à rede local, se solicitado. Não utiliza sudo.
 

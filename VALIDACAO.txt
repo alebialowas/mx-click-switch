@@ -11,14 +11,22 @@ PASSOU: verificação da assinatura ad-hoc do bundle e do executável auxiliar.
 
 PENDENTE: execução real em Intel; o linker do SDK local emitiu aviso de
           biblioteca de compatibilidade Swift disponível só para arm64.
-PENDENTE: autorização de Monitoramento de Entrada pelo usuário.
-          CGPreflightListenEventAccess retornou false nesta sessão.
-PENDENTE: consulta HID++ ao teclado após autorizar a permissão.
-PENDENTE: troca Bluetooth real e reconhecimento dos cliques físicos.
-PENDENTE: comunicação Tailscale/LAN e teste de ponta a ponta nos três Macs.
-PENDENTE: instalação e execução do LaunchAgent na sessão do usuário.
 
-O sistema reconheceu o teclado Bluetooth como MX MCHNCL, VID 046d,
-PID b366. Isso identifica o dispositivo; não confirma suporte ao comando.
-Nenhum comando de troca real foi enviado nesta sessão.
-Nenhum serviço de inicialização foi instalado.
+Validação no hardware em 29/10/2026 (resultado informado pelo usuário)
+
+CONFIRMADO: Monitoramento de Entrada liberado; diagnóstico retornou true.
+CONFIRMADO: consulta HID++ ao MX MCHNCL conectado por Bluetooth,
+            ChangeHost no índice 0x09, três canais, inicialmente no canal 1.
+CONFIRMADO: troca Bluetooth real do canal 1 para o Mac no canal 2.
+CONFIRMADO PELO USUÁRIO: troca automática pelo clique após a orientação
+                       para executar Ativar-agora.command nos três Macs.
+                       Ambiente configurado com endereços Tailscale.
+
+PENDENTE: instalação e execução do LaunchAgent na sessão do usuário.
+PENDENTE: teste separado pela LAN sem Tailscale.
+
+O teste real foi confirmado pelo usuário; não foi capturado um log completo
+com todas as combinações de canais, nem uma medição de latência.
+A confirmação se aplica ao ambiente testado, não a todos os firmwares,
+versões de macOS ou modelos de Mac. Os IPs e o segredo compartilhado
+não são versionados.
