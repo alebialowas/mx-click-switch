@@ -16,6 +16,10 @@ Requer macOS 13+ e as ferramentas de linha de comando da Apple (`xcode-select --
 
 O repositório contém somente o código-fonte, scripts, documentação e uma configuração de exemplo. O aplicativo compilado e os segredos locais não são versionados. Não gere segredos diferentes nos três Macs.
 
+## Ativar sem instalar
+
+Depois de configurar os canais e validar a troca Bluetooth, execute `Ativar-agora.command` nos três Macs. Ele ativa a troca real e mantém o agente rodando enquanto a janela do Terminal estiver aberta. Ctrl+C encerra. Autorize Monitoramento de Entrada e acesso à rede quando o macOS solicitar. Não execute junto com a versão instalada pelo LaunchAgent.
+
 ## Arquivos principais
 
 - `MXClickSwitch.swift`: detector de cliques, comunicação UDP e acionamento da troca.
