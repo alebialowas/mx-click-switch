@@ -1,0 +1,11 @@
+#!/bin/bash
+# Abre o app na sessão do usuário: o assistente aparece na primeira vez, e uma
+# instalação anterior (LaunchAgent) é atualizada para o app em /Applications.
+app="/Applications/MX Click Switch.app"
+/usr/bin/xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
+user=$(/usr/bin/stat -f%Su /dev/console)
+if [ -n "$user" ] && [ "$user" != root ]; then
+  uid=$(/usr/bin/id -u "$user")
+  /bin/launchctl asuser "$uid" /usr/bin/sudo -u "$user" /usr/bin/open "$app" || true
+fi
+exit 0

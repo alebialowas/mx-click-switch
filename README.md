@@ -4,6 +4,10 @@ Transfere um teclado Logitech MX Mechanical para o Mac cujo mouse recebeu um cli
 
 **Funcionamento confirmado em 29/10/2026:** o usuário validou a troca Bluetooth e a troca automática pelo clique no mouse em seu ambiente de três Macs, após liberar Monitoramento de Entrada. Os testes locais de autenticação e UDP também passaram. A validação se aplica ao ambiente testado; a execução em Intel e o início automático por LaunchAgent ainda não foram confirmados. Veja [VALIDACAO.txt](VALIDACAO.txt).
 
+## Instalar (caminho principal)
+
+Em um Mac com as ferramentas de linha de comando da Apple, rode `./Criar-instalador.command`. Ele gera `dist/Instalar MX Click Switch.pkg` e um `.dmg` para levar aos outros Macs. O instalador coloca o app em `/Applications`. O app fica na barra de menus e tem assistente de configuração, permissões, Testar troca, liga/desliga, log, início no login e desinstalação. Passo a passo e notas sobre Gatekeeper em [LEIA-ME.md](LEIA-ME.md).
+
 ## Começar pelo código-fonte
 
 Requer macOS 13+ e as ferramentas de linha de comando da Apple (`xcode-select --install`, se necessário).
@@ -22,7 +26,9 @@ Depois de configurar os canais e validar a troca Bluetooth, execute `Ativar-agor
 
 ## Arquivos principais
 
-- `MXClickSwitch.swift`: detector de cliques, comunicação UDP e acionamento da troca.
+- `MXClickSwitch.swift`: agente com detector de cliques, comunicação UDP e acionamento da troca.
+- `App/`: app da barra de menus em SwiftUI (`MenuApp.swift`), assistente (`SetupView.swift`) e lógica sem interface (`Core.swift`).
+- `Criar-instalador.command` e `installer/`: geração do `.pkg` e do `.dmg`, scripts do instalador e desinstalador.
 - `third_party/mxswitch.c`: ferramenta HID++, com licença e procedência na mesma pasta.
 - `build.command`: compilação para Intel e Apple Silicon e assinatura local.
 - `Diagnostico.command`, `Simular.command` e `Testar-troca.command`: validação em etapas.

@@ -1,0 +1,9 @@
+#!/bin/bash
+# Roda como root antes de copiar o app: fecha o ícone e o agente do usuário da sessão.
+user=$(/usr/bin/stat -f%Su /dev/console)
+if [ -n "$user" ] && [ "$user" != root ]; then
+  uid=$(/usr/bin/id -u "$user")
+  /bin/launchctl bootout "gui/$uid/local.mxclickswitch.agent" 2>/dev/null || true
+fi
+/usr/bin/pkill -x "MX Click Switch" 2>/dev/null || true
+exit 0

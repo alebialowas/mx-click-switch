@@ -55,6 +55,12 @@ extern char **environ;
 
 static const uint8_t DEVICE_INDICES[] = { 0xFF, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06 };
 
+/* MX Click Switch: --verbose diagnostics and --direct (Bluetooth/USB only,
+ * device index 0xFF) so non-answering HID collections do not burn
+ * 7 indices x 2 report ids x 0.3 s before the agent's timeout. */
+static int g_verbose;
+static int g_direct_only;
+
 /* Reply classification, shared by the I/O loop and the tests. */
 enum { REPLY_TOO_SHORT, REPLY_IGNORE, REPLY_ERROR, REPLY_MATCH };
 
@@ -66,6 +72,13 @@ static int32_t prop_int(IOHIDDeviceRef dev, CFStringRef key) {
     if (v && CFGetTypeID(v) == CFNumberGetTypeID())
         CFNumberGetValue((CFNumberRef)v, kCFNumberSInt32Type, &out);
     return out;
+}
+
+static void prop_str(IOHIDDeviceRef dev, CFStringRef key, char *out, size_t n) {
+    CFTypeRef v = IOHIDDeviceGetProperty(dev, key);
+    snprintf(out, n, "?");
+    if (v && CFGetTypeID(v) == CFStringGetTypeID())
+        CFStringGetCString((CFStringRef)v, out, (CFIndex)n, kCFStringEncodingUTF8);
 }
 
 static size_t frame_len(uint8_t report_id) {
@@ -160,11 +173,23 @@ static int hidpp_call(IOHIDDeviceRef dev, uint8_t report_id, uint8_t dev_idx,
 
     /* Report ID goes both in the buffer and as its own argument - this is what
      * hidapi does on macOS and what Logitech devices expect. */
-    if (IOHIDDeviceSetReport(dev, kIOHIDReportTypeOutput, report_id,
-                             frame, len) != kIOReturnSuccess)
+    IOReturn wr = IOHIDDeviceSetReport(dev, kIOHIDReportTypeOutput, report_id,
+                                       frame, len);
+    if (g_verbose || !out) {
+        fprintf(stderr, "  HID++ write report=0x%02x idx=0x%02x feat=0x%02x fn=%u ->",
+                report_id, dev_idx, feature_idx, function);
+        for (size_t b = 0; b < len; b++) fprintf(stderr, " %02x", frame[b]);
+        fprintf(stderr, "  IOReturn=0x%08x\n", (unsigned)wr);
+    }
+    if (wr != kIOReturnSuccess)
         return 0;
 
-    if (!out) return 1;
+    if (!out) {
+        /* Fire-and-forget (setCurrentHost): give the Bluetooth stack a moment
+         * to flush the write before the caller closes the device and exits. */
+        CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.2, false);
+        return 1;
+    }
 
     double deadline = CFAbsoluteTimeGetCurrent() + timeout_s;
     while (CFAbsoluteTimeGetCurrent() < deadline) {
@@ -366,6 +391,13 @@ static int find_devices(device_set_t *set, int want_all, int verbose,
         if (product && CFGetTypeID(product) == CFStringGetTypeID())
             CFStringGetCString(product, c->name, sizeof(c->name), kCFStringEncodingUTF8);
         c->rank = device_rank(c->usage_page, c->usage, c->name);
+        if (verbose) {
+            char transport[64];
+            prop_str(d, CFSTR(kIOHIDTransportKey), transport, sizeof(transport));
+            fprintf(stderr, "candidate  : %s page=0x%04x usage=0x%04x in=%d pid=0x%04x transport=%s\n",
+                    c->name, c->usage_page, c->usage, c->max_in,
+                    prop_int(d, CFSTR(kIOHIDProductIDKey)), transport);
+        }
     }
     free(devices);
     CFRelease(cset);
@@ -376,14 +408,22 @@ static int find_devices(device_set_t *set, int want_all, int verbose,
          * unrelated Logitech mice/cameras before filtering by product name. */
         if (name_count && !name_matches(c->name, names, name_count)) continue;
         IOHIDDeviceRef d = c->dev;
-        if (IOHIDDeviceOpen(d, kIOHIDOptionsTypeNone) != kIOReturnSuccess) continue;
+        IOReturn opened = IOHIDDeviceOpen(d, kIOHIDOptionsTypeNone);
+        if (opened != kIOReturnSuccess) {
+            /* 0xe00002e2 (kIOReturnNotPermitted) = Input Monitoring missing. */
+            fprintf(stderr, "open failed: %s page=0x%04x IOReturn=0x%08x%s\n", c->name,
+                    c->usage_page, (unsigned)opened,
+                    opened == kIOReturnNotPermitted ? " (Input Monitoring?)" : "");
+            continue;
+        }
         uint8_t *rxbuf = calloc(64, 1);
         if (!rxbuf) { IOHIDDeviceClose(d, kIOHIDOptionsTypeNone); continue; }
         IOHIDDeviceRegisterInputReportCallback(d, rxbuf, c->max_in, input_cb, NULL);
         IOHIDDeviceScheduleWithRunLoop(d, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
         int retained = 0, preferred = 0;
         uint64_t physical = physical_id(d);
-        for (size_t a = 0; a < sizeof(DEVICE_INDICES); a++) {
+        size_t nidx = g_direct_only ? 1 : sizeof(DEVICE_INDICES);   /* [0] is 0xFF */
+        for (size_t a = 0; a < nidx; a++) {
             device_info_t di = { 0 };
             di.dev_idx = DEVICE_INDICES[a];
             snprintf(di.name, sizeof(di.name), "%s", c->name);
@@ -394,6 +434,9 @@ static int find_devices(device_set_t *set, int want_all, int verbose,
                 di.feature_idx = resolve_feature(d, rids[b], di.dev_idx, FEAT_CHANGE_HOST);
                 if (di.feature_idx) { di.report_id = rids[b]; break; }
             }
+            if (verbose) fprintf(stderr, "  %s index=0x%02x: ChangeHost %s (feature index 0x%02x, report 0x%02x)\n",
+                                 c->name, di.dev_idx, di.feature_idx ? "found" : "not answered",
+                                 di.feature_idx, di.report_id);
             if (!di.feature_idx) continue;
             device_metadata(d, &di, physical);
             di.rank = device_rank(di.dev_idx == 255 ? c->usage_page : 0,
@@ -451,7 +494,11 @@ static void list_devices(void) {
         CFStringRef p = IOHIDDeviceGetProperty(d, CFSTR(kIOHIDProductKey));
         if (p && CFGetTypeID(p) == CFStringGetTypeID())
             CFStringGetCString(p, name, sizeof(name), kCFStringEncodingUTF8);
-        printf("0x%04x:0x%04x  in=%d  %s\n", up, u, mi, name);
+        char transport[64];
+        prop_str(d, CFSTR(kIOHIDTransportKey), transport, sizeof(transport));
+        /* Tab-separated so the menu bar app can parse names and transports with spaces. */
+        printf("0x%04x:0x%04x\tin=%d\tpid=0x%04x\t%s\t%s\n", up, u, mi,
+               prop_int(d, CFSTR(kIOHIDProductIDKey)), transport, name);
     }
     free(devices);
     CFRelease(set);
@@ -795,7 +842,7 @@ typedef struct {
     const char *mode;             /* info status list toggle setup, or NULL */
     int mode_count;               /* how many mode flags were given */
     int channel;                  /* 0 = unset */
-    int all, dry, json, verbose;
+    int all, dry, json, verbose, direct;
     const char *config_path;
     const char *names[MAX_NAME_FILTERS];  /* --name substrings, OR'd */
     int name_count;
@@ -804,7 +851,7 @@ typedef struct {
 static void usage(const char *prog) {
     fprintf(stderr,
             "usage: %s {1|2|3|--info|--status|--toggle|--list|--setup} "
-            "[--all] [--name SUBSTR] [--dry-run] [--json] [--verbose] "
+            "[--all] [--name SUBSTR] [--dry-run] [--json] [--verbose] [--direct] "
             "[--config PATH]\n", prog);
 }
 
@@ -828,6 +875,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--dry-run")) o.dry = 1;
         else if (!strcmp(a, "--json")) o.json = 1;
         else if (!strcmp(a, "--verbose")) o.verbose = 1;
+        else if (!strcmp(a, "--direct")) o.direct = 1;
         else if (!strcmp(a, "--config") && i + 1 < argc) o.config_path = argv[++i];
         else if (!strcmp(a, "--name") && i + 1 < argc) {
             if (!argv[i+1][0]) { fprintf(stderr, "--name requires a nonempty substring\n"); return 2; }
@@ -843,6 +891,8 @@ int main(int argc, char **argv) {
         return 2;
     }
 
+    g_verbose = o.verbose;
+    g_direct_only = o.direct;
     if (o.mode && !strcmp(o.mode, "setup"))
         return setup_input_monitoring();
     if (o.mode && !strcmp(o.mode, "list")) { list_devices(); return 0; }
@@ -897,6 +947,11 @@ int main(int argc, char **argv) {
     if (!found) {
         fprintf(stderr, "No Logitech device supporting ChangeHost found.\n");
         fprintf(stderr, "Click the mouse to wake it, and check Input Monitoring.\n");
+        if (name_count) {
+            fprintf(stderr, "Name filters:");
+            for (int i = 0; i < name_count; i++) fprintf(stderr, " \"%s\"", names[i]);
+            fprintf(stderr, " (see --list for the names this Mac exposes)\n");
+        }
         return 1;
     }
 
@@ -962,12 +1017,15 @@ int main(int argc, char **argv) {
         return 0;
     }
 
-    printf("Switching to channel %d ...\n", channel);
+    printf("Switching to channel %d (host index %u) ...\n", channel, host);
+    fflush(stdout);
     for (int i = 0; i < set.count; i++) {
         int sent = hidpp_call(set.devs[i], set.info[i].report_id,
                               set.info[i].dev_idx, set.info[i].feature_idx,
                               1, &host, 1, NULL, NULL, 0);
-        if (sent) printf("  %s: command sent\n", set.info[i].name);
+        if (sent) printf("  %s: command sent (index=0x%02x report=0x%02x feature=0x%02x)\n",
+                         set.info[i].name, set.info[i].dev_idx, set.info[i].report_id,
+                         set.info[i].feature_idx);
         else { fprintf(stderr, "  %s: failed\n", set.info[i].name); failures++; }
     }
 
