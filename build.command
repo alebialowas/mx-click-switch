@@ -2,6 +2,10 @@
 # Gera "MX Click Switch.app" (barra de menus + agente + mxswitch), Intel e Apple Silicon.
 set -euo pipefail
 cd "$(dirname "$0")"
+# Clone ou pull pelo GitHub pode chegar sem o bit executável.
+chmod +x ./*.command
+chmod +x ./installer/*.command
+chmod +x ./installer/scripts/*
 version="1.1"
 bundle="MX Click Switch.app"
 app="$bundle/Contents"

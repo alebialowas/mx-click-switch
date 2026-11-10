@@ -2,6 +2,10 @@
 # Gera dist/Instalar MX Click Switch.pkg e dist/MX-Click-Switch-VERSAO.dmg (pkg + desinstalador + instruções).
 set -euo pipefail
 cd "$(dirname "$0")"
+# Clone ou pull pelo GitHub pode chegar sem o bit executável; o pkgbuild exige preinstall/postinstall com +x.
+chmod +x ./*.command
+chmod +x ./installer/*.command
+chmod +x ./installer/scripts/*
 ./build.command
 bundle="MX Click Switch.app"
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")

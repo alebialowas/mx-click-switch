@@ -14,6 +14,8 @@ Requer as ferramentas de linha de comando da Apple (`xcode-select --install`). N
 ./Criar-instalador.command
 ```
 
+Se o macOS disser "permissão negada" depois de um clone ou `git pull`, rode uma vez `bash Criar-instalador.command`. Ele corrige o bit executável dos scripts do repositório e segue a geração do instalador.
+
 Isso gera `dist/Instalar MX Click Switch.pkg` e `dist/MX-Click-Switch-1.1.dmg`. O `.dmg` contém o instalador, o desinstalador e instruções curtas. Copie o `.dmg` para os outros dois Macs.
 
 ### 2. Instalar em cada Mac

@@ -6,7 +6,7 @@ Transfere um teclado Logitech MX Mechanical para o Mac cujo mouse recebeu um cli
 
 ## Instalar (caminho principal)
 
-Em um Mac com as ferramentas de linha de comando da Apple, rode `./Criar-instalador.command`. Ele gera `dist/Instalar MX Click Switch.pkg` e um `.dmg` para levar aos outros Macs. O instalador coloca o app em `/Applications`. O app fica na barra de menus e tem assistente de configuração, permissões, Testar troca, liga/desliga, log, início no login e desinstalação. Passo a passo e notas sobre Gatekeeper em [LEIA-ME.md](LEIA-ME.md).
+Em um Mac com as ferramentas de linha de comando da Apple, rode `./Criar-instalador.command`. Ele gera `dist/Instalar MX Click Switch.pkg` e um `.dmg` para levar aos outros Macs. Se o macOS disser "permissão negada" depois de um clone ou `git pull`, rode uma vez `bash Criar-instalador.command`: ele corrige o bit executável dos scripts e segue a geração do instalador. O instalador coloca o app em `/Applications`. O app fica na barra de menus e tem assistente de configuração, permissões, Testar troca, liga/desliga, log, início no login e desinstalação. Passo a passo e notas sobre Gatekeeper em [LEIA-ME.md](LEIA-ME.md).
 
 ## Começar pelo código-fonte
 
