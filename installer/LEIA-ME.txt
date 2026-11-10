@@ -9,4 +9,8 @@ MX Click Switch: instalação
 4. Dê a permissão de Monitoramento de Entrada quando o assistente pedir.
 5. Comece em modo simulação, use "Testar troca" no menu e depois desligue a simulação.
 
+Para atualizar: baixe o .dmg novo e rode este instalador por cima. A configuração é mantida.
+Com a assinatura ad-hoc, o macOS pode pedir de novo o Monitoramento de Entrada depois da atualização.
+O repositório no GitHub é privado: no menu, "Procurar atualizações…" abre a página de versões no navegador.
+
 Para remover: menu do ícone > Desinstalar, ou "Desinstalar MX Click Switch.command".

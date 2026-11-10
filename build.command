@@ -6,7 +6,16 @@ cd "$(dirname "$0")"
 chmod +x ./*.command
 chmod +x ./installer/*.command
 chmod +x ./installer/scripts/*
-version="1.1"
+# Fonte única: MXCLICK_VERSION (CI) ou o arquivo VERSION.
+if [ -n "${MXCLICK_VERSION:-}" ]; then
+  version="$MXCLICK_VERSION"
+else
+  version=$(tr -d '[:space:]' < VERSION)
+fi
+if ! [[ "$version" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
+  echo "Versão inválida em VERSION/MXCLICK_VERSION: ${version:-vazia}" >&2
+  exit 1
+fi
 bundle="MX Click Switch.app"
 app="$bundle/Contents"
 if [ -n "${MXCLICK_BUILD_DIR:-}" ]; then
@@ -23,7 +32,7 @@ for arch in arm64 x86_64; do
     MXClickSwitch.swift -o "$build_dir/MXClickSwitch-$arch" -framework IOKit -framework CoreGraphics
   # App da barra de menus e assistente de configuração.
   xcrun swiftc -O -parse-as-library -target "$arch-apple-macos13.0" -module-cache-path "$build_dir/cache" \
-    App/Core.swift App/MenuApp.swift App/SetupView.swift -o "$build_dir/Menu-$arch" \
+    App/Core.swift App/Updates.swift App/MenuApp.swift App/SetupView.swift -o "$build_dir/Menu-$arch" \
     -framework AppKit -framework SwiftUI -framework ServiceManagement -framework CoreGraphics
   xcrun clang -O2 -Wall -arch "$arch" -mmacosx-version-min=13.0 \
     third_party/mxswitch.c -o "$build_dir/mxswitch-$arch" \

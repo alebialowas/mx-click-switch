@@ -41,6 +41,14 @@ xattr -dr com.apple.quarantine ~/Downloads/MX-Click-Switch-1.1.dmg
 
 Cada nova compilação muda a assinatura ad-hoc. Depois de atualizar, pode ser preciso desligar e ligar de novo o Monitoramento de Entrada do app.
 
+### Atualizar
+
+Baixe o `.dmg` novo e rode **Instalar MX Click Switch.pkg** por cima da instalação existente. O identificador do pacote (`local.mxclickswitch.pkg`) é fixo, então o macOS trata como upgrade: o app em `/Applications` é substituído, o agente é recarregado e a configuração é mantida (`~/Library/Application Support/MXClickSwitch/`, incluindo `config.json`, o segredo compartilhado, `status.json` e o log).
+
+No menu do ícone há **Procurar atualizações…** e a opção de verificar automaticamente uma vez por dia. O repositório [alebialowas/mx-click-switch](https://github.com/alebialowas/mx-click-switch) é privado: sem um token, a API pública do GitHub não lista as releases, então esse item abre a [página de versões](https://github.com/alebialowas/mx-click-switch/releases) no navegador. Se o repositório ficar público, o app passa a comparar a versão instalada com as releases (incluindo pré-releases), avisar quando houver uma mais nova e oferecer o download do `.pkg` para `~/Downloads` e a abertura no Instalador do macOS. Não há instalação silenciosa.
+
+A assinatura deste app é **ad-hoc**. Depois de cada atualização o macOS pode pedir de novo o Monitoramento de Entrada, porque a assinatura muda. Só um certificado Developer ID (com notarização) evita isso.
+
 ### Remover
 
 Pelo menu do ícone, **Desinstalar…**. Ou rode **Desinstalar MX Click Switch.command**, que está no `.dmg`: ele para o agente, remove o início automático, apaga o app de `/Applications` (pede a senha de administrador) e pergunta se deve apagar configuração e logs.

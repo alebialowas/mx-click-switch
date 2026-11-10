@@ -51,6 +51,12 @@ final class AppModel: ObservableObject {
             LaunchAgent.start()
         }
         if config?.problem != nil || config == nil { showSetup(step: .welcome) }
+        if UpdateSettings.dailyEnabled {
+            let last = UpdateSettings.lastCheck ?? .distantPast
+            if Date().timeIntervalSince(last) >= 24 * 60 * 60 {
+                lookForUpdates(manual: false)
+            }
+        }
     }
 
     func refresh() {
@@ -186,6 +192,73 @@ final class AppModel: ObservableObject {
         refresh()
     }
 
+    var dailyUpdateCheck: Bool { UpdateSettings.dailyEnabled }
+    func setDailyUpdateCheck(_ on: Bool) { UpdateSettings.dailyEnabled = on }
+
+    func lookForUpdates(manual: Bool) {
+        Task {
+            let result = await UpdateCheck.inspect()
+            await MainActor.run { self.handleUpdate(result, manual: manual) }
+        }
+    }
+
+    func handleUpdate(_ result: UpdateOutcome, manual: Bool) {
+        switch result {
+        case .upToDate(let installed):
+            if manual { alert("Você já está atualizado", "A versão instalada é \(installed).") }
+        case .available(let version, let page, let pkg):
+            offerUpdate(version: version, page: page, pkg: pkg)
+        case .privateOrUnauthorized:
+            if manual {
+                alert("Não dá para consultar o GitHub daqui",
+                      "O repositório alebialowas/mx-click-switch é privado, então o app não consegue ler as versões sem um token. Vou abrir a página de versões no navegador; entre na sua conta do GitHub para ver e baixar a mais recente. Rode o instalador por cima: a configuração é mantida.")
+                NSWorkspace.shared.open(UpdateCheck.releasesPage)
+            }
+        case .failed(let message):
+            if manual {
+                alert("Não foi possível procurar atualizações",
+                      "\(message)\n\nVou abrir a página de versões no navegador.")
+                NSWorkspace.shared.open(UpdateCheck.releasesPage)
+            }
+        }
+    }
+
+    func offerUpdate(version: String, page: URL, pkg: GitHubRelease.Asset?) {
+        let a = NSAlert()
+        a.messageText = "Há uma atualização (\(version))"
+        a.informativeText = "A versão instalada é \(AppVersion.installed). O instalador substitui o app e preserva a configuração. Com a assinatura ad-hoc, o macOS pode pedir de novo o Monitoramento de Entrada depois da atualização."
+        if pkg != nil { a.addButton(withTitle: "Baixar instalador") }
+        a.addButton(withTitle: "Abrir página da versão")
+        a.addButton(withTitle: "Depois")
+        NSApp.activate(ignoringOtherApps: true)
+        let response = a.runModal()
+        let first = NSApplication.ModalResponse.alertFirstButtonReturn
+        if pkg != nil, response == first {
+            downloadAndOpen(pkg!)
+        } else if response == first || (pkg != nil && response == .alertSecondButtonReturn) {
+            NSWorkspace.shared.open(page)
+        }
+    }
+
+    func downloadAndOpen(_ asset: GitHubRelease.Asset) {
+        Task {
+            do {
+                let file = try await UpdateCheck.downloadPkg(asset)
+                await MainActor.run {
+                    NSWorkspace.shared.open(file)
+                    self.alert("Instalador baixado",
+                               "O arquivo foi salvo em \(file.path). O Instalador do macOS deve abrir; confirme a instalação. Não há instalação silenciosa.")
+                }
+            } catch {
+                await MainActor.run {
+                    self.alert("Não foi possível baixar o instalador",
+                               "\(error.localizedDescription)\n\nVou abrir a página da versão no navegador.")
+                    NSWorkspace.shared.open(UpdateCheck.releasesPage)
+                }
+            }
+        }
+    }
+
     func uninstall() {
         let a = NSAlert()
         a.messageText = "Desinstalar o MX Click Switch?"
@@ -292,6 +365,10 @@ struct MenuContent: View {
             .disabled(model.config == nil)
         Button("Abrir log") { model.openLog() }
         Toggle("Abrir ao iniciar sessão", isOn: Binding(get: { model.loginItem }, set: { model.setLoginItem($0) }))
+        Divider()
+        Button("Procurar atualizações…") { model.lookForUpdates(manual: true) }
+        Toggle("Verificar atualizações automaticamente",
+               isOn: Binding(get: { model.dailyUpdateCheck }, set: { model.setDailyUpdateCheck($0) }))
         Divider()
         Button("Desinstalar…") { model.uninstall() }
         Button("Fechar o ícone (o agente continua)") { NSApp.terminate(nil) }

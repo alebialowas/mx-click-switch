@@ -1,9 +1,15 @@
 #!/bin/bash
-# Roda como root antes de copiar o app: fecha o ícone e o agente do usuário da sessão.
-user=$(/usr/bin/stat -f%Su /dev/console)
-if [ -n "$user" ] && [ "$user" != root ]; then
+# Idempotente: para o app e o agente do usuário da sessão, sem apagar configuração,
+# segredo, status ou logs. Funciona em instalação nova e em upgrade.
+set -u
+label="local.mxclickswitch.agent"
+
+user=$(/usr/bin/stat -f%Su /dev/console 2>/dev/null || true)
+if [ -n "${user:-}" ] && [ "$user" != root ]; then
   uid=$(/usr/bin/id -u "$user")
-  /bin/launchctl bootout "gui/$uid/local.mxclickswitch.agent" 2>/dev/null || true
+  /bin/launchctl bootout "gui/${uid}/${label}" 2>/dev/null || true
 fi
-/usr/bin/pkill -x "MX Click Switch" 2>/dev/null || true
+
+/usr/bin/killall "MX Click Switch" 2>/dev/null || true
+/usr/bin/killall MXClickSwitch 2>/dev/null || true
 exit 0
