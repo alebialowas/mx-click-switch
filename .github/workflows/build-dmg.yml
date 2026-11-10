@@ -1,0 +1,59 @@
+name: Build DMG
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restaurar bit executável dos scripts
+        run: |
+          chmod +x ./*.command
+          chmod +x ./installer/*.command
+          chmod +x ./installer/scripts/*
+
+      - name: Gerar instalador .pkg e .dmg
+        run: ./Criar-instalador.command
+
+      - name: Conferir artefatos
+        run: |
+          test -f dist/MX-Click-Switch-1.1.dmg
+          test -f "dist/Instalar MX Click Switch.pkg"
+          ls -la dist/
+
+      - name: Enviar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MX-Click-Switch-1.1
+          path: |
+            dist/MX-Click-Switch-1.1.dmg
+            dist/Instalar MX Click Switch.pkg
+          if-no-files-found: error
+
+      - name: Criar pré-release
+        uses: softprops/action-gh-release@v3.0.4
+        with:
+          tag_name: v1.1-beta.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: MX Click Switch 1.1 beta ${{ github.run_number }}
+          prerelease: true
+          files: |
+            dist/MX-Click-Switch-1.1.dmg
+            dist/Instalar MX Click Switch.pkg
+          body: |
+            Pré-release gerada automaticamente pelo workflow "Build DMG" (execução ${{ github.run_number }}).
+
+            - O app e o instalador usam assinatura ad-hoc (`codesign -s -`), sem Developer ID nem notarização.
+            - O Gatekeeper vai pedir **Abrir Mesmo Assim** (Ajustes > Privacidade e Segurança, ou clique com o botão direito no `.pkg` e escolha Abrir). Também é possível remover a quarentena com `xattr -dr com.apple.quarantine` no `.dmg`.
+            - Este build não foi testado em hardware. Revise o workflow e o artefato antes de usar.
+
+            Inclui `MX-Click-Switch-1.1.dmg` e `Instalar MX Click Switch.pkg`.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
