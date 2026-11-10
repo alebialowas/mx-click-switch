@@ -3,3 +3,8 @@ Obtido em: 2026-10-28
 SHA-256 do original: 5ff7c2a560dacb40d80dc4505e935f070e0056590ca01f8626bcbc072a3819ba
 Modificação local: filtrar por nome antes de abrir dispositivos, para consultar somente o teclado Bluetooth escolhido.
 Licença MIT: LICENSE.
+Modificações locais em 10/11/2026: opção --direct (somente índice 0xFF, Bluetooth/USB),
+diagnóstico em --verbose (coleções candidatas, página/uso, PID, transporte, resposta do
+ChangeHost por índice), registro do IOReturn ao abrir o dispositivo e ao enviar o
+setCurrentHost, PID/transporte em --list, e pausa de 0,2 s após o envio para o Bluetooth
+transmitir o comando antes de fechar o dispositivo.

@@ -3,6 +3,9 @@ set -uo pipefail
 cd "$(dirname "$0")"
 binary="$PWD/MX Click Switch.app/Contents/MacOS/MXClickSwitch"
 "$binary" --permission
+echo '--- Dispositivos Logitech vistos por este Mac (nome, página:uso) ---'
+"$PWD/MX Click Switch.app/Contents/Resources/mxswitch" --list
+echo '---'
 "$binary" --probe
 result=$?
 if [ "$result" -ne 0 ]; then

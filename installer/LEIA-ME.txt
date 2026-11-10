@@ -1,0 +1,16 @@
+MX Click Switch: instalação
+
+1. Abra "Instalar MX Click Switch.pkg" e siga o instalador.
+   Se o macOS disser que não pode verificar o desenvolvedor: abra Ajustes do Sistema >
+   Privacidade e Segurança, role até o aviso do instalador e clique em "Abrir Mesmo Assim".
+2. O ícone de teclado aparece na barra de menus e o assistente abre sozinho.
+3. Primeiro Mac: siga os passos e, no fim, clique em "Copiar código".
+   Outros Macs: no primeiro passo, cole o código e depois escolha o canal do Mac.
+4. Dê a permissão de Monitoramento de Entrada quando o assistente pedir.
+5. Comece em modo simulação, use "Testar troca" no menu e depois desligue a simulação.
+
+Para atualizar: baixe o .dmg novo e rode este instalador por cima. A configuração é mantida.
+Com a assinatura ad-hoc, o macOS pode pedir de novo o Monitoramento de Entrada depois da atualização.
+O repositório no GitHub é privado: no menu, "Procurar atualizações…" abre a página de versões no navegador.
+
+Para remover: menu do ícone > Desinstalar, ou "Desinstalar MX Click Switch.command".
